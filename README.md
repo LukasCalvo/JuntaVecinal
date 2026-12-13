@@ -1,38 +1,74 @@
-# JuntaVecinal
+# Junta Vecinal
 
-Aplicación Android en Kotlin y Jetpack Compose para reservar el salón de la junta vecinal. Usa Room para consultar la caché de reservas por cuenta y Retrofit para comunicarse con el Gateway de `backend-app`.
+App Android para una junta de vecinos: reservas del salón comunitario y finanzas de la junta.
 
-## Ejecutar en local
+## Integrantes
 
-1. En la carpeta `backend-app`, ejecuta `docker compose up --build`. Espera a que los servicios se registren en Eureka.
-2. Abre `JuntaVecinal-Frontend` en Android Studio, sincroniza Gradle y ejecuta la app en el emulador. El proyecto usa el SDK de Android 37 para compilar.
-3. La app entra por `http://10.0.2.2:8080/api/`, que apunta al Gateway del PC. En Android 17, concede el permiso de red local cuando aparezca.
-4. Entra con `22.222.222-2` y `vecino123`, o registra una cuenta ficticia. Desde **Reservas** puedes crear una solicitud, consultarla, cambiar la fecha y hora o cancelarla.
+- Lukas Calvo
+- Fabián Jara
 
-El calendario de Android deshabilita los feriados nacionales que informa Roison. La app también revisa las fechas escritas a mano al crear o reprogramar una reserva. Si el calendario no carga o no cubre el año elegido, Android pide reintentar o elegir otro año antes de guardar.
+## Repositorios
 
-El Compose de `backend-app` publica MySQL en el puerto `3306` del PC. Si está ocupado, ajusta el puerto publicado del contenedor conservando `mysql-db:3306` dentro de Docker. La URL del Gateway se mantiene.
+- App móvil: https://github.com/LukasCalvo/JuntaVecinal
+- Backend: https://github.com/Bones-3/backend-app
 
-Finanzas aparece para Directiva, Tesorería y Secretaría. Directiva y Tesorería pueden registrar movimientos y abonar cuotas previamente asignadas. Las migraciones de `backend-app` crean las dos cuentas de autenticación de ejemplo con rol `VECINO`. Para demostrar Finanzas, prepara una cuenta de prueba con un rol autorizado en `auth-service` y vuelve a iniciar sesión después de cambiarlo.
+## Funcionalidades
 
-## Rutas que usa Android
+- Registro, inicio de sesión, recuperación de contraseña y edición de perfil.
+- Crear, ver, reprogramar y cancelar reservas del salón.
+- Bloqueo de feriados en el calendario (API externa).
+- Finanzas: resumen, movimientos y pago de cuotas (según rol).
+- Notificaciones al crear o modificar una reserva.
+- 4 roles: `VECINO`, `SECRETARIO`, `TESORERO` y `DIRECTIVA`.
 
-| Función | Método y ruta por el Gateway |
-| --- | --- |
-| Registro e inicio de sesión | `POST /api/auth/register`, `POST /api/auth/login` |
-| Listar y crear reservas del salón | `GET /api/reserva/reservas/app?usuarioId={id}`, `POST /api/reserva/reservas/app` |
-| Consultar el espacio, reprogramar y cancelar | `GET`, `PUT` y `DELETE /api/reserva/reservas/{id}` |
-| Resumen financiero y movimientos por período | `GET /api/finanzas/reportes`, `GET /api/finanzas/movimientos` |
-| Registrar un movimiento | `POST /api/finanzas/movimientos` |
-| Consultar asignaciones pendientes y registrar un pago | `GET /api/finanzas/cuotas/asignaciones`, `POST /api/finanzas/pagos` |
-| Feriados de Chile en Inicio y Reservas | `GET https://api.roison.cl/feriados.json` |
+## Cuentas de prueba
 
-## Pruebas y compilación
+| RUT | Contraseña | Rol |
+| --- | --- | --- |
+| `11.111.111-1` | `admin123` | Directiva |
+| `22.222.222-2` | `vecino123` | Vecino |
+| `33.333.333-3` | `tesorero123` | Tesorero |
+| `44.444.444-4` | `secretario123` | Secretario |
 
-Desde `JuntaVecinal-Frontend`, con el SDK de Android configurado, ejecuta lo siguiente.
+## Endpoints
+
+Propios, a través del Gateway (`http://10.0.2.2:8080/api/`):
+
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/recuperar`
+- `GET /auth/perfil`, `PUT /auth/perfil`
+- `GET /reserva/reservas/app`, `POST /reserva/reservas/app`
+- `GET`, `PUT`, `DELETE /reserva/reservas/{id}`
+- `GET /finanzas/reportes`, `GET /finanzas/movimientos`, `POST /finanzas/movimientos`
+- `GET /finanzas/cuotas/asignaciones`, `POST /finanzas/pagos`
+
+Externo:
+
+- `GET https://api.roison.cl/feriados.json` (feriados de Chile)
+
+## Cómo ejecutar
+
+1. En la carpeta del backend, ejecuta `docker compose up --build`.
+2. Abre este proyecto en Android Studio y ejecuta la app en el emulador.
+3. Inicia sesión con una cuenta de prueba o regístrate.
+
+## APK firmado
+
+- APK: `app/release/app-release.apk`
+- Keystore: `aplicacionJunta`, en la raíz del repositorio
+
+## Pruebas
+
+Desde la carpeta de este proyecto:
 
 ```sh
-./gradlew :app:assembleDebug :app:createDebugUnitTestCoverageReport :app:testDebugUnitTest
+# Linux / macOS
+./gradlew :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport
+
+# Windows (PowerShell o terminal de Android Studio)
+.\gradlew.bat :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport
 ```
 
-En Windows usa `gradlew.bat`. Las pruebas unitarias usan respuestas simuladas y se ejecutan con el Gateway apagado. El informe queda en `app/build/reports/coverage/test/debug/index.html` y el APK de depuración en `app/build/outputs/apk/debug/app-debug.apk`.
+- Resultado de las pruebas: `app/build/reports/tests/testDebugUnitTest/index.html`
+- Cobertura: `app/build/reports/coverage/test/debug/index.html`
+
+También se pueden correr desde Android Studio: clic derecho en `app/src/test/java` → **Run Tests**.

@@ -38,12 +38,44 @@ data class Registro(
 
 data class Acceso(val usuarioId: Long, val rut: String?, val nombre: String?, val rol: Rol, val accessToken: String)
 
+data class RecuperacionClave(val rut: String, val telefono: String, val nuevaPassword: String)
+
+/** Lo que devuelve GET/PUT auth/perfil. */
+data class DatosPerfil(
+    val usuarioId: Long,
+    val rut: String?,
+    val nombre: String?,
+    val telefono: String?,
+    val region: String?,
+    val comuna: String?,
+    val rol: Rol
+)
+
+/** Cambios del perfil. Las contraseñas van en null si no se quiere cambiar la clave. */
+data class CambioPerfil(
+    val nombre: String,
+    val telefono: String,
+    val region: String,
+    val comuna: String,
+    val passwordActual: String? = null,
+    val passwordNueva: String? = null
+)
+
 interface AuthApi {
     @POST("auth/register")
     suspend fun registrar(@Body datos: Registro)
 
     @POST("auth/login")
     suspend fun login(@Body datos: Credenciales): Acceso
+
+    @POST("auth/recuperar")
+    suspend fun recuperar(@Body datos: RecuperacionClave)
+
+    @GET("auth/perfil")
+    suspend fun perfil(@Header("Authorization") auth: String): DatosPerfil
+
+    @PUT("auth/perfil")
+    suspend fun actualizarPerfil(@Header("Authorization") auth: String, @Body datos: CambioPerfil): DatosPerfil
 }
 
 data class SolicitudReserva(

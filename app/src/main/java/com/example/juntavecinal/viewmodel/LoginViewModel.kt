@@ -1,9 +1,5 @@
 package com.example.juntavecinal.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.juntavecinal.data.remote.Api
 import com.example.juntavecinal.data.remote.ErrorApi
@@ -29,10 +25,8 @@ data class LoginUiState(
 
 class LoginViewModel(
     private val repository: UsuarioRepository = UsuarioRepository(Api.auth)
-) : ViewModel() {
+) : FormularioViewModel<LoginUiState>(LoginUiState()) {
 
-    var uiState by mutableStateOf(LoginUiState())
-        private set
 
     fun onRutChange(valor: String) {
         val formateado = Rut.formatear(valor)
@@ -89,14 +83,13 @@ class LoginViewModel(
             }.onFailure { error ->
                 uiState = uiState.copy(
                     cargando = false,
-                    error = if ((error as? ErrorApi)?.codigo == 401) "RUT o contraseña incorrectos"
+                    error = if (error is ErrorApi.SesionVencida) "RUT o contraseña incorrectos"
                     else error.message
                 )
             }
         }
     }
 
-    fun informarError(mensaje: String) {
-        uiState = uiState.copy(error = mensaje)
-    }
+    override fun conErrorGeneral(estado: LoginUiState, mensaje: String) =
+        estado.copy(error = mensaje)
 }

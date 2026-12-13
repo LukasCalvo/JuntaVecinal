@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,7 +16,12 @@ import com.example.juntavecinal.data.remote.Perfil
 
 
 @Composable
-fun ProfileScreen(perfil: Perfil, onCerrarSesion: () -> Unit, modifier: Modifier = Modifier) {
+fun ProfileScreen(
+    perfil: Perfil,
+    onEditar: () -> Unit,
+    onCerrarSesion: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -25,7 +31,10 @@ fun ProfileScreen(perfil: Perfil, onCerrarSesion: () -> Unit, modifier: Modifier
         Text("Mi perfil", style = MaterialTheme.typography.headlineMedium)
         Text(perfil.nombre, style = MaterialTheme.typography.titleMedium)
         Text(perfil.rol.name.lowercase().replaceFirstChar { it.uppercase() })
-        Button(onClick = onCerrarSesion, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onEditar, modifier = Modifier.fillMaxWidth()) {
+            Text("Editar perfil")
+        }
+        OutlinedButton(onClick = onCerrarSesion, modifier = Modifier.fillMaxWidth()) {
             Text("Cerrar sesión")
         }
     }

@@ -45,6 +45,7 @@ import com.example.juntavecinal.viewmodel.LoginViewModel
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onIrARegistro: () -> Unit,
+    onRecuperar: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel()
 ) {
@@ -143,6 +144,13 @@ fun LoginScreen(
             } else {
                 Text("Ingresar")
             }
+        }
+
+        TextButton(
+            onClick = onRecuperar,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("¿Olvidaste tu contraseña?")
         }
 
         TextButton(

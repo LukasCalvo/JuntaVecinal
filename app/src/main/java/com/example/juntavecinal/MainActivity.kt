@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material3.Icon
@@ -35,9 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.juntavecinal.ui.screens.EditarPerfilScreen
 import com.example.juntavecinal.ui.screens.FinanzasScreen
 import com.example.juntavecinal.ui.screens.HomeScreen
 import com.example.juntavecinal.ui.screens.LoginScreen
+import com.example.juntavecinal.ui.screens.RecuperarScreen
 import com.example.juntavecinal.ui.screens.ProfileScreen
 import com.example.juntavecinal.ui.screens.RegisterScreen
 import com.example.juntavecinal.ui.screens.ReservaFormScreen
@@ -102,11 +105,17 @@ fun JuntaVecinalApp() {
                         PantallaAuth.LOGIN -> LoginScreen(
                             onLoginSuccess = { },
                             onIrARegistro = { pantallaAuth = PantallaAuth.REGISTRO },
+                            onRecuperar = { pantallaAuth = PantallaAuth.RECUPERAR },
                             modifier = Modifier.padding(innerPadding)
                         )
 
                         PantallaAuth.REGISTRO -> RegisterScreen(
                             onRegistroExitoso = { },
+                            onVolver = { pantallaAuth = PantallaAuth.LOGIN },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+
+                        PantallaAuth.RECUPERAR -> RecuperarScreen(
                             onVolver = { pantallaAuth = PantallaAuth.LOGIN },
                             modifier = Modifier.padding(innerPadding)
                         )
@@ -127,6 +136,8 @@ fun JuntaVecinalApp() {
             }
             val volverAReservas = { currentDestination = AppDestinations.RESERVAS }
             BackHandler(currentDestination == AppDestinations.FORM_RESERVA, volverAReservas)
+            val volverAPerfil = { currentDestination = AppDestinations.PERFIL }
+            BackHandler(currentDestination == AppDestinations.EDITAR_PERFIL, volverAPerfil)
 
             NavigationSuiteScaffold(
                 navigationSuiteItems = {
@@ -197,11 +208,17 @@ fun JuntaVecinalApp() {
 
                             AppDestinations.PERFIL -> ProfileScreen(
                                 perfil = perfil,
+                                onEditar = { currentDestination = AppDestinations.EDITAR_PERFIL },
                                 onCerrarSesion = {
                                     SessionManager.cerrarSesion()
                                     currentDestination = AppDestinations.HOME
                                     pantallaAuth = PantallaAuth.LOGIN
                                 },
+                                modifier = screenModifier
+                            )
+
+                            AppDestinations.EDITAR_PERFIL -> EditarPerfilScreen(
+                                onVolver = volverAPerfil,
                                 modifier = screenModifier
                             )
                         }
@@ -222,6 +239,7 @@ enum class AppDestinations(
     FORM_RESERVA("Nueva reserva", Icons.Filled.Add, enBarra = false),
     FINANZAS("Finanzas", Icons.Filled.AccountBalanceWallet),
     PERFIL("Perfil", Icons.Filled.AccountCircle),
+    EDITAR_PERFIL("Editar perfil", Icons.Filled.Edit, enBarra = false),
 }
 
-private enum class PantallaAuth { LOGIN, REGISTRO }
+private enum class PantallaAuth { LOGIN, REGISTRO, RECUPERAR }
