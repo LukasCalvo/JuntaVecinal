@@ -54,7 +54,8 @@ Externo:
 ## APK firmado
 
 - APK: `app/release/app-release.apk`
-- Keystore: `aplicacionJunta`, en la raíz del repositorio
+- Keystore: `AplicacionJunta.jks`, en la raíz del repositorio
+- Configuración de firma: `signingConfigs` en `app/build.gradle.kts`, que lee las claves de `keystore.properties`
 
 ## Pruebas
 

@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// Claves del keystore (AplicacionJunta.jks), guardadas en keystore.properties en la raíz.
+// Si el archivo no existe o está incompleto, el proyecto compila igual, pero sin firmar la release.
+val firma = Properties().apply {
+    val archivo = rootProject.file("keystore.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val firmaCompleta = listOf("storePassword", "keyAlias", "keyPassword")
+    .all { !firma.getProperty(it).isNullOrBlank() }
 
 android {
     namespace = "com.example.juntavecinal"
@@ -20,11 +31,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file("AplicacionJunta.jks")
+            storePassword = firma.getProperty("storePassword")
+            keyAlias = firma.getProperty("keyAlias")
+            keyPassword = firma.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         debug {
             enableUnitTestCoverage = true
         }
         release {
+            if (firmaCompleta) signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = false
             }
